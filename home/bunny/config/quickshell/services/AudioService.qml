@@ -2,10 +2,13 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 // Audio state for the shell, backed by Quickshell's native PipeWire binding
 // rather than shelling out to pactl, so everything here is live and writable.
+// Port/route switching is the one exception: Quickshell exposes Nodes but not
+// the underlying Device's output routes, so for that we shell out to pw-cli.
 Singleton {
   id: root
 
@@ -100,4 +103,101 @@ Singleton {
 
   function setSink(node)   { if (node) Pipewire.preferredDefaultAudioSink = node; }
   function setSource(node) { if (node) Pipewire.preferredDefaultAudioSource = node; }
+
+  // ── Output port routing ───────────────────────────────────────────
+  // ALC897-style codecs expose a single stereo sink but several output ports
+  // on the Device object (front Headphones vs rear Line Out). Switching
+  // between them is a route change on the Device, not a node swap, and the
+  // Quickshell PipeWire binding does not expose Device routes — so we read
+  // and write them with pw-dump / pw-cli.
+  //
+  // Each entry: { index, name, description, device, active }.
+  property var sinkPorts: []
+
+  readonly property int _sinkDeviceId: {
+    const p = sink && sink.properties;
+    if (!p) return -1;
+    const id = parseInt(p["device.id"]);
+    return isNaN(id) ? -1 : id;
+  }
+
+  function portIcon(port) {
+    const n = (port && port.name || "").toLowerCase();
+    if (n.includes("headphone") || n.includes("headset")) return "󰋋";
+    if (n.includes("hdmi") || n.includes("displayport"))  return "󰍹";
+    if (n.includes("speaker") || n.includes("lineout"))   return "󰓃";
+    return "󰓃";
+  }
+
+  function refreshPorts() {
+    if (_sinkDeviceId < 0) { sinkPorts = []; return; }
+    portDumpProc.command = ["pw-dump", String(_sinkDeviceId)];
+    portDumpProc.running = true;
+  }
+
+  function setSinkPort(port) {
+    if (!port || _sinkDeviceId < 0) return;
+    portSetProc.command = ["pw-cli", "set-param", String(_sinkDeviceId), "Route",
+      `{ index: ${port.index}, device: ${port.device}, save: true }`];
+    portSetProc.running = true;
+  }
+
+  onReadyChanged: if (ready) refreshPorts()
+  on_SinkDeviceIdChanged: refreshPorts()
+
+  Process {
+    id: portDumpProc
+    stdout: StdioCollector {
+      onStreamFinished: {
+        let list = [];
+        try {
+          const data = JSON.parse(text);
+          const entry = Array.isArray(data) ? data[0] : data;
+          const params = entry && entry.info && entry.info.params;
+          const activeByDev = {};
+          (params && params.Route || []).forEach(r => {
+            if (r && r.direction === "Output" && r.device !== undefined)
+              activeByDev[r.device] = r.index;
+          });
+          list = (params && params.EnumRoute || [])
+            .filter(r => r && r.direction === "Output" && r.available !== "no")
+            .map(r => {
+              const dev = (r.devices && r.devices.length > 0) ? r.devices[0] : 0;
+              return {
+                index: r.index,
+                name: r.name || "",
+                description: r.description || r.name || "Output",
+                device: dev,
+                active: activeByDev[dev] === r.index,
+              };
+            });
+        } catch (e) {
+          list = [];
+        }
+        root.sinkPorts = list;
+      }
+    }
+  }
+
+  Process {
+    id: portSetProc
+    onExited: portSettleTimer.restart()
+  }
+
+  // pw-cli returns before the daemon has published the new active Route, so
+  // give it a beat before re-reading or the UI flips back to the old port.
+  Timer {
+    id: portSettleTimer
+    interval: 200
+    onTriggered: root.refreshPorts()
+  }
+
+  // External port changes (pavucontrol, a plug event) aren't pushed to us, so
+  // keep a slow heartbeat so the UI eventually catches up.
+  Timer {
+    interval: 5000
+    running: root.ready && root._sinkDeviceId >= 0
+    repeat: true
+    onTriggered: root.refreshPorts()
+  }
 }
