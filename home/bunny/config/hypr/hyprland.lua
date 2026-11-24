@@ -25,8 +25,8 @@ hl.env("XCURSOR_SIZE", "17")
 
 hl.config {
   input = {
-    kb_layout    = "br,cn",
-    kb_options   = "grp:alt_space_toggle",
+    kb_layout    = "br",
+    kb_options   = "",
     kb_variant   = "",
     kb_model     = "",
     kb_rules     = "",
