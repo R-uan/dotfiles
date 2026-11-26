@@ -22,6 +22,13 @@ return {
     },
   },
   {
+    "nvim-mini/mini.surround",
+    event = { "BufReadPost", "BufNewFile" },
+    -- Mappings: sa (add), sd (delete), sr (replace), sf/sF (find), sh (highlight), sn (update n_lines).
+    -- Example: `sa iw )` wraps word with (), `sr ( [` turns () into [], `sd '` deletes surrounding quotes.
+    opts = {},
+  },
+  {
     "kevinhwang91/nvim-ufo",
     dependencies = { { "kevinhwang91/promise-async" } },
     event = "VeryLazy",

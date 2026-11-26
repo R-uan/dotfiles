@@ -10,7 +10,17 @@ return {
       javascriptreact = { "prettier" },
       typescriptreact = { "prettier" },
       nix = { "alejandra" },
+      rust = { "rustfmt", lsp_format = "fallback" },
+      html = { "prettier" },
     },
+    -- Auto-format on save only for filetypes we explicitly opted in to,
+    -- so other languages still need <leader>fc.
+    format_on_save = function(bufnr)
+      local ft = vim.bo[bufnr].filetype
+      if ft == "rust" or ft == "html" then
+        return { timeout_ms = 1000, lsp_format = "fallback" }
+      end
+    end,
   },
   keys = {
     {
