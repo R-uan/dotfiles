@@ -1,8 +1,13 @@
-{...}: {
+{ pkgs, inputs, ... }: {
   programs.steam = {
     enable = true;
     remotePlay.openFirewall = true;
     dedicatedServer.openFirewall = true;
+    # GE-Proton do unstable p/ games com ACE kernel-mode (Arknights Endfield).
+    # O proton-ge-bin estável ainda tá em 10-34; o fix do DriverEntry veio no 11-10.
+    extraCompatPackages = [
+      inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.proton-ge-bin
+    ];
   };
 
   # Gamescope: compositor isolado p/ Wayland/HDR e menos bugs de janela em jogos
