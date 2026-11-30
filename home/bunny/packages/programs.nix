@@ -12,10 +12,11 @@
     telegram-desktop
 
     # Gaming
-    mangohud    # Overlay to monitor FPS, temperatures, CPU/GPU
-    winetricks  # Essential Extension for Wine
-    xivlauncher # XIV Dalamund (Can't play without this)
+    mangohud      # Overlay to monitor FPS, temperatures, CPU/GPU
+    winetricks    # Essential Extension for Wine
+    xivlauncher   # XIV Dalamund (Can't play without this)
     deadlock-mod-manager
+    prismlauncher # Minecraft launcher with built-in Modrinth/CurseForge browser
     (wineWow64Packages.staging.override {
       vulkanSupport = true;
     })          # Windows Compatibility Layer
