@@ -8,6 +8,7 @@ hl.monitor { output = "HDMI-A-1", mode = "1920x1080@120Hz", position = "0x0", sc
 
 -- Startup
 hl.on("hyprland.start", function()
+  hl.exec_cmd "setxkbmap -layout br"
   hl.exec_cmd "mako"
   hl.exec_cmd "fcitx5 -d"
   hl.exec_cmd "hyprsunset"
