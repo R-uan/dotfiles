@@ -2,8 +2,8 @@ local globals = require "globals".programs
 local mainMod = "SUPER"
 
 -- Screenshots
-hl.bind("SUPER + SHIFT + Print", hl.dsp.exec_cmd "hyprshot --freeze -m region --clipboard-only", { locked = true })
-hl.bind("Print", hl.dsp.exec_cmd "hyprshot -m window --clipboard-only", { locked = true })
+hl.bind("CTRL + SHIFT + Print", hl.dsp.exec_cmd "hyprshot --freeze -m region --clipboard-only", { locked = true })
+hl.bind("Print", hl.dsp.exec_cmd "hyprshot -m active -m output --clipboard-only", { locked = true })
 
 -- Apps
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(globals.fileManager))
