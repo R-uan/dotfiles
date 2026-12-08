@@ -14,5 +14,6 @@
     ./fastfetch.nix
     ./zen-browser.nix
     ./zed
+    ./appimages.nix
   ];
 }

@@ -18,6 +18,7 @@
     xivlauncher   # XIV Dalamund (Can't play without this)
     deadlock-mod-manager
     prismlauncher # Minecraft launcher with built-in Modrinth/CurseForge browser
+    appimage-run  # Runs AppImages via FHS env (used by the appimages module)
     (wineWow64Packages.staging.override {
       vulkanSupport = true;
     })          # Windows Compatibility Layer
