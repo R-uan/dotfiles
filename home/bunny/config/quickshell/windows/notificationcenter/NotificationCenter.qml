@@ -35,15 +35,10 @@ DockedPanel {
     onTriggered: notifCenter.shown = false
   }
 
-  MouseArea {
-    id: area
-    hoverEnabled: true
-    anchors.fill: parent
-    propagateComposedEvents: true
-    onExited: timer.running = true
-    onEntered: {
-      timer.running = false
-      timer.interval = 1000
+  HoverHandler {
+    onHoveredChanged: {
+      if (hovered) timer.stop();
+      else         timer.restart();
     }
   }
 
