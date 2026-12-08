@@ -41,5 +41,6 @@
 
     ## Code Editors
     vscode-fhs
+    vscodium
   ];
 }
