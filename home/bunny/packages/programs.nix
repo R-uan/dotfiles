@@ -16,7 +16,7 @@
     mangohud      # Overlay to monitor FPS, temperatures, CPU/GPU
     winetricks    # Essential Extension for Wine
     xivlauncher   # XIV Dalamund (Can't play without this)
-    deadlock-mod-manager
+    inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.grimoire-deadlock
     prismlauncher # Minecraft launcher with built-in Modrinth/CurseForge browser
     appimage-run  # Runs AppImages via FHS env (used by the appimages module)
     (wineWow64Packages.staging.override {
