@@ -22,6 +22,7 @@ hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Classic")
 hl.env("HYPRCURSOR_SIZE", "17")
 hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")
 hl.env("XCURSOR_SIZE", "17")
+hl.env("XKB_DEFAULT_LAYOUT", "br")
 
 hl.config {
   input = {
