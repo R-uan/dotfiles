@@ -20,9 +20,6 @@
 
   home.sessionVariables = {
     EDITOR = "nvim";
-    HDD = "/mnt/hdd";
-    CODE = "/mnt/hdd/home/code";
-    DOTFILES = "/home/bunny/dotfiles/";
   };
 
   xdg.configFile = {
