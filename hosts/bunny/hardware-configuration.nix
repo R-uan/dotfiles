@@ -35,9 +35,7 @@
     options = [ "defaults" "nofail" ];
   };
 
-  swapDevices = [
-    { device = "/dev/disk/by-uuid/5a9ae632-8221-4019-9634-faf3d557818c"; }
-  ];
+  swapDevices = [ ];
 
   networking.useDHCP = lib.mkDefault true;
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
