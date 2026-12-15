@@ -97,16 +97,16 @@
   };
 
   # Cloudflare Warp (For FFXIV Better Routing)
-  systemd.services.warp-svc = {
-    description = "Cloudflare WARP daemon";
-    wantedBy = ["multi-user.target"];
-    after = ["network-online.target"];
-    wants = ["network-online.target"];
+  # Uses the upstream NixOS module so the daemon gets the capabilities,
+  # state/runtime dirs and resolv.conf write access it needs; the bare
+  # systemd.services.warp-svc setup we had before failed to bring up the
+  # firewall on the new 2026.8 release.
+  services.cloudflare-warp.enable = true;
 
-    serviceConfig = {
-      ExecStart = "${pkgs.cloudflare-warp}/bin/warp-svc";
-      Restart = "always";
-      RestartSec = 5;
-    };
-  };
+  # warp-svc has `/usr/sbin/nft` hardcoded for its split-tunnel firewall
+  # (not resolved via PATH), so bind-mount nftables' nft into that spot
+  # inside the service's namespace. Without this, every `warp-cli connect`
+  # fails with "Failed to start firewall: No such file or directory".
+  systemd.services.cloudflare-warp.serviceConfig.BindReadOnlyPaths =
+    [ "${pkgs.nftables}/bin/nft:/usr/sbin/nft" ];
 }
