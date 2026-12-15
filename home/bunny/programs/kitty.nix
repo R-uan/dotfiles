@@ -11,7 +11,7 @@ in {
 
     settings = {
       enable_audio_bell = "no";
-      window_padding_width = 6;
+      window_padding_width = 14;
       remember_window_size = "yes";
       initial_window_width = 740;
       initial_window_height = 600;

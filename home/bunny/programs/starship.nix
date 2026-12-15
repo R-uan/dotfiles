@@ -40,7 +40,7 @@ in {
       };
 
       directory = {
-        format = "[  ](fg:${p.primary0})[$path](fg:${p.primary0} bold)";
+        format = "[$path](fg:${p.primary0} bold)";
         style = "fg:${p.c7}";
         truncation_length = 3;
         truncate_to_repo = false;
