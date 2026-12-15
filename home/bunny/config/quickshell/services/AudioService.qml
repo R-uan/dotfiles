@@ -152,7 +152,12 @@ Singleton {
         let list = [];
         try {
           const data = JSON.parse(text);
-          const entry = Array.isArray(data) ? data[0] : data;
+          // pw-dump <id> may return several objects (the device plus related
+          // ports), in any order, so pick the Device explicitly instead of
+          // trusting data[0].
+          const entry = Array.isArray(data)
+            ? data.find(o => o && o.type === "PipeWire:Interface:Device")
+            : data;
           const params = entry && entry.info && entry.info.params;
           const activeByDev = {};
           (params && params.Route || []).forEach(r => {
