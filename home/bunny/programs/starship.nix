@@ -1,8 +1,6 @@
-{
-  config,
-  pkgs,
-  ...
-}: {
+{ ... }: let
+  p = (import ../theme/palette.nix).dark;
+in {
   programs.starship = {
     enable = true;
     enableZshIntegration = true;
@@ -31,31 +29,31 @@
       };
 
       conda = {
-        style_user = "fg:#a6a6a6 bold";
-        format = " [$symbol$environment](dimmed #6e6e6e) ";
+        style_user = "fg:${p.c6} bold";
+        format = " [$symbol$environment](dimmed ${p.primary0}) ";
       };
 
       character = {
-        success_symbol = "[🐇](#8e8e8e bold)";
-        error_symbol = "[🐇](#c4c4c4)";
-        vicmd_symbol = "[🐇](#a6a6a6)";
+        success_symbol = "[🐇](${p.success} bold)";
+        error_symbol = "[🐇](${p.error})";
+        vicmd_symbol = "[🐇](${p.c6})";
       };
 
       directory = {
-        format = "[  ](fg:#6e6e6e)[$path](fg:#6e6e6e bold)";
-        style = "fg:#c4c4c4";
+        format = "[  ](fg:${p.primary0})[$path](fg:${p.primary0} bold)";
+        style = "fg:${p.c7}";
         truncation_length = 3;
         truncate_to_repo = false;
       };
 
       git_branch = {
-        format = "[[  ](fg:#6e6e6e bold)$branch](fg:#6e6e6e bold)";
-        style = "fg:#303030";
+        format = "[[  ](fg:${p.primary0} bold)$branch](fg:${p.primary0} bold)";
+        style = "fg:${p.c2}";
       };
 
       git_status = {
-        format = "[$all_status$ahead_behind](fg:#303030) ";
-        style = "fg:#7e7e7e";
+        format = "[$all_status$ahead_behind](fg:${p.c2}) ";
+        style = "fg:${p.primary1}";
         conflicted = "=";
         ahead = "⇡\${count}";
         behind = "⇣\${count}";
@@ -71,15 +69,15 @@
 
       palettes = {
         Bunny = {
-          background    = "#151515";
-          primary       = "#6e6e6e";
-          dprimary      = "#303030";
-          lprimary      = "#c4c4c4";
-          green         = "#8e8e8e";
-          complementary = "#7e7e7e";
-          accent        = "#a6a6a6";
-          rose          = "#c4c4c4";
-          pink          = "#a4a4a4";
+          background    = p.bg0;
+          primary       = p.primary0;
+          dprimary      = p.c2;
+          lprimary      = p.c7;
+          green         = p.success;
+          complementary = p.primary1;
+          accent        = p.c6;
+          rose          = p.c7;
+          pink          = p.warning;
         };
       };
     };

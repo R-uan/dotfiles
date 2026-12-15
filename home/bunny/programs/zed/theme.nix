@@ -1,30 +1,8 @@
-# Monochrome dark Zed theme, same scale as kitty, nvim (forestdark) and
-# quickshell (Theme.dark.qml). Two variants: opaque, and "blur", where the
-# window is translucent and Hyprland blurs what's behind it (like kitty).
+# Monochrome dark Zed theme. Palette comes from home/bunny/theme/palette.nix
+# — edit colors there, not here.  Two variants: opaque, and "blur", where
+# the window is translucent and Hyprland blurs what's behind it (like kitty).
 let
-  p = {
-    c0 = "#1a1a1a";
-    c1 = "#252525";
-    c2 = "#303030";
-    c3 = "#4a4a4a";
-    c4 = "#6e6e6e";
-    c5 = "#8a8a8a";
-    c6 = "#a6a6a6";
-    c7 = "#c4c4c4";
-    success = "#8e8e8e";
-    warning = "#a4a4a4";
-    error = "#c4c4c4";
-    muted = "#505050";
-    primary0 = "#6e6e6e";
-    primary1 = "#7e7e7e";
-    primary2 = "#2a2a2a";
-    bg0 = "#151515";
-    bg1 = "#1c1c1c";
-    bg2 = "#242424";
-    border = "#2e2e2e";
-    fg0 = "#c8c8c8";
-    fg1 = "#e0e0e0";
-  };
+  p = (import ../../theme/palette.nix).dark;
 
   # Sets of style flags, written like the nvim colorscheme's hi() calls.
   s = color: {inherit color;};
