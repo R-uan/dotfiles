@@ -78,3 +78,13 @@ vim.keymap.set({ "n", "i" }, "<C-s>", "<cmd>w<cr>", { silent = true, desc = "Sav
 vim.keymap.set("n", "<leader>hs", ":Gitsigns stage_hunk<CR>", { desc = "Stage hunk" })
 vim.keymap.set("v", "<leader>hs", ":Gitsigns stage_hunk<CR>", { desc = "Stage hunk" })
 vim.keymap.set("n", "<leader>hr", ":Gitsigns reset_hunk<CR>", { desc = "Reset hunk" })
+
+-- ── VSCode-style quality-of-life ───────────────────────────────────────────────
+vim.keymap.set({ "n", "v" }, "<C-/>", "gcc", { remap = true, desc = "Toggle comment" })
+vim.keymap.set("n", "<C-S-k>", "dd", { desc = "Delete line" })
+vim.keymap.set("i", "<C-BS>", "<C-w>", { desc = "Delete word back" })
+vim.keymap.set("n", "<S-A-Down>", "yyp", { desc = "Duplicate line down" })
+vim.keymap.set("n", "<S-A-Up>", "yyP", { desc = "Duplicate line up" })
+vim.keymap.set("n", "<C-PageUp>", "<cmd>bprevious<cr>", { desc = "Previous buffer" })
+vim.keymap.set("n", "<C-PageDown>", "<cmd>bnext<cr>", { desc = "Next buffer" })
+vim.keymap.set("n", "<leader>bd", "<cmd>bdelete<cr>", { desc = "Close buffer" })

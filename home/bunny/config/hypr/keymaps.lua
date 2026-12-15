@@ -2,8 +2,8 @@ local globals = require "globals".programs
 local mainMod = "SUPER"
 
 -- Screenshots
-hl.bind("SUPER + SHIFT + Print", hl.dsp.exec_cmd "hyprshot --freeze -m region --clipboard-only", { locked = true })
-hl.bind("Print", hl.dsp.exec_cmd "hyprshot -m window --clipboard-only", { locked = true })
+hl.bind("CTRL + SHIFT + Print", hl.dsp.exec_cmd "hyprshot --freeze -m region --clipboard-only", { locked = true })
+hl.bind("Print", hl.dsp.exec_cmd "hyprshot -m active -m output --clipboard-only", { locked = true })
 
 -- Apps
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(globals.fileManager))
@@ -24,6 +24,9 @@ hl.bind("XF86AudioMute", hl.dsp.exec_cmd(qsIpc .. "audio mute"), { locked = true
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd(qsIpc .. "media playPause"), { locked = true })
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd(qsIpc .. "media next"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd(qsIpc .. "media previous"), { locked = true })
+
+-- Toggle Cloudflare WARP (OSD shows the resulting state)
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(qsIpc .. "warp toggle"))
 
 -- Clipboard history and screen recording (quickshell panels)
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(qsIpc .. "clipboard toggle"))
@@ -72,3 +75,4 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- Lid switch
 hl.bind("switch:Lid Switch", hl.dsp.exec_cmd "", { locked = true })
 hl.bind(mainMod .. " + KP_END", hl.dsp.exec_cmd "pkill quickshell && hyprctl dispatch \"hl.dsp.exec_raw('quickshell')\"")
+hl.bind(mainMod .. " + KP_Down", hl.dsp.exec_cmd "setxkbmap -layout br")

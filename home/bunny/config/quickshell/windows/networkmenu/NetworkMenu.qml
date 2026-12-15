@@ -10,7 +10,6 @@ import QtQuick.Layouts
 DockedPanel {
   edge: "bottom"
   id: netMenu
-  visible: false
   cardWidth: 340
   color: "transparent"
   objectName: "Network Menu"
@@ -37,7 +36,7 @@ DockedPanel {
     id: timer
     interval: 1000
     running: false
-    onTriggered: netMenu.visible = false
+    onTriggered: netMenu.shown = false
   }
 
   HoverHandler {

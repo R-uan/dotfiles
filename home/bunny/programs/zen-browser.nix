@@ -14,7 +14,7 @@
     policies.ExtensionSettings = let
       mkExtensionSettings = builtins.mapAttrs (_: slug: {
         install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
-        installation_mode = "force_installed";
+        installation_mode = "normal_installed";
       });
     in
       mkExtensionSettings {

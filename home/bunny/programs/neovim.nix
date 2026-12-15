@@ -1,6 +1,6 @@
 {pkgs, ...}: {
   programs.neovim = {
-    enable = true;
+    enable = false;
     vimAlias = true;
     package = pkgs.neovim;
     withRuby = false;

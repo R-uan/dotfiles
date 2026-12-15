@@ -37,11 +37,18 @@
 
   outputs = inputs @ {self, ...}: let
     system = "x86_64-linux";
+    unstableOverlay = final: prev: {
+      cloudflare-warp = (import inputs.nixpkgs-unstable {
+        inherit system;
+        config.allowUnfree = true;
+      }).cloudflare-warp;
+    };
     pkgs = import inputs.nixpkgs {
       inherit system;
 
       overlays = [
         inputs.neovim-nightly-overlay.overlays.default
+        unstableOverlay
       ];
     };
     helpers = import ./lib { inherit pkgs; lib = inputs.nixpkgs.lib; };
@@ -55,6 +62,7 @@
           {
             nixpkgs.overlays = [
               inputs.neovim-nightly-overlay.overlays.default
+              unstableOverlay
             ];
           }
           ./hosts/bunny/configuration.nix
@@ -76,5 +84,8 @@
         ];
       };
     };
+
+    # First rebuild on a fresh install: sudo nix run ~/dotfiles#rebuild
+    packages.${system}.rebuild = helpers.mkRebuildScript;
   };
 }

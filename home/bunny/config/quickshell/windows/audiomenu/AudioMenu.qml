@@ -9,7 +9,6 @@ import QtQuick.Layouts
 DockedPanel {
   edge: "bottom"
   id: audioMenu
-  visible: false
   cardWidth: 340
   color: "transparent"
   objectName: "Audio Menu"
@@ -22,7 +21,7 @@ DockedPanel {
     id: timer
     interval: 1000
     running: false
-    onTriggered: audioMenu.visible = false
+    onTriggered: audioMenu.shown = false
   }
 
   HoverHandler {
@@ -146,6 +145,68 @@ DockedPanel {
           font.pixelSize: Config.fontSize - 4
           color: audioMenu._fg
           horizontalAlignment: Text.AlignRight
+        }
+      }
+
+      // Port picker — one tile per available output route on the current
+      // sink's device (e.g. front Headphones vs rear Line Out on ALC897).
+      // Hidden when the sink has only one route, to avoid a one-option UI.
+      RowLayout {
+        Layout.fillWidth: true
+        Layout.topMargin: 2
+        spacing: 6
+        visible: AudioService.sinkPorts.length > 1
+
+        Repeater {
+          model: AudioService.sinkPorts
+
+          Item {
+            id: portTile
+            required property var modelData
+            Layout.fillWidth: true
+            Layout.preferredHeight: 32
+
+            Rectangle {
+              anchors.fill: parent
+              radius: 8
+              color: portTile.modelData.active
+                ? (Config.darkMode ? Qt.rgba(1,1,1,0.12) : Qt.rgba(0,0,0,0.10))
+                : (portMa.containsMouse
+                    ? (Config.darkMode ? Qt.rgba(1,1,1,0.06) : Qt.rgba(0,0,0,0.05))
+                    : (Config.darkMode ? Qt.rgba(1,1,1,0.03) : Qt.rgba(0,0,0,0.03)))
+              border.width: 1
+              border.color: portTile.modelData.active
+                ? (Config.darkMode ? Qt.rgba(1,1,1,0.12) : Qt.rgba(0,0,0,0.12))
+                : (Config.darkMode ? Qt.rgba(1,1,1,0.06) : Qt.rgba(0,0,0,0.06))
+              Behavior on color { ColorAnimation { duration: 110 } }
+            }
+
+            RowLayout {
+              anchors.centerIn: parent
+              spacing: 6
+
+              StyledText {
+                text: AudioService.portIcon(portTile.modelData)
+                font.pixelSize: 14
+                color: portTile.modelData.active ? audioMenu._fg : audioMenu._accent
+              }
+              StyledText {
+                text: portTile.modelData.description
+                font.pixelSize: Config.fontSize - 4
+                font.weight: portTile.modelData.active ? Font.Medium : Font.Normal
+                color: audioMenu._fg
+                elide: Text.ElideRight
+              }
+            }
+
+            MouseArea {
+              id: portMa
+              anchors.fill: parent
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              onClicked: if (!portTile.modelData.active) AudioService.setSinkPort(portTile.modelData)
+            }
+          }
         }
       }
     }

@@ -16,25 +16,28 @@
       "i2c-dev"
     ];
 
-    initrd.kernelModules = [
-      "nvidia" 
-      "nvidia_drm"
-      "nvidia_uvm" 
-      "nvidia_modeset" 
-    ];
-
     kernelParams = [
       "quiet"
       "splash"
-      "fbcon=map:1"
       "udev.log_level=3"
-      "nvidia_drm.fbdev=1"
       "rd.udev.log_level=3"
-      "nvidia_drm.modeset=1"
       "rd.systemd.show_status=false"
+      "amdgpu.ppfeaturemask=0xffffffff" # destrava edição de tensão/clock (CoreCtrl)
     ];
+
+    kernel.sysctl = {
+      "vm.swappiness" = 10;
+      "vm.page-cluster" = 0;
+    };
 
     consoleLogLevel = 0;
     plymouth.enable = true;
+  };
+
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 25;
+    priority = 100;
   };
 }

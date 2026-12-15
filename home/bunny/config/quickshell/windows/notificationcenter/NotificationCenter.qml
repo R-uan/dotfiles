@@ -10,7 +10,6 @@ import QtQuick.Layouts
 DockedPanel {
   edge: "bottom"
   id: notifCenter
-  visible: false
   cardWidth: 340
   color: "transparent"
   objectName: "Notification Center"
@@ -33,18 +32,13 @@ DockedPanel {
     id: timer
     interval: 1000
     running: false
-    onTriggered: notifCenter.visible = false
+    onTriggered: notifCenter.shown = false
   }
 
-  MouseArea {
-    id: area
-    hoverEnabled: true
-    anchors.fill: parent
-    propagateComposedEvents: true
-    onExited: timer.running = true
-    onEntered: {
-      timer.running = false
-      timer.interval = 1000
+  HoverHandler {
+    onHoveredChanged: {
+      if (hovered) timer.stop();
+      else         timer.restart();
     }
   }
 

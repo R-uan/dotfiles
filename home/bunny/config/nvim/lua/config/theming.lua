@@ -23,6 +23,21 @@ vim.opt.shiftwidth = 2   -- spaces used for autoindent (>> and <<)
 vim.opt.softtabstop = 2  -- how many spaces <Tab> inserts while editing
 vim.opt.expandtab = true -- convert tabs to spaces
 
+-- Several built-in ftplugins (rust, c, cpp, python, java...) override
+-- shiftwidth=4 per buffer. Force 2 spaces everywhere except filetypes
+-- that actually require real tabs.
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "*",
+  callback = function()
+    local ft = vim.bo.filetype
+    if ft == "make" or ft == "go" or ft == "gitconfig" then return end
+    vim.bo.tabstop = 2
+    vim.bo.shiftwidth = 2
+    vim.bo.softtabstop = 2
+    vim.bo.expandtab = true
+  end,
+})
+
 
 -- bufferline
 vim.api.nvim_set_hl(0, "CokelineFill", { bg = "NONE" })
