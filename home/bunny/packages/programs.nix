@@ -11,10 +11,8 @@ in {
   home.packages = with pkgs; [
     vlc         # Media Player
     spotify     # It's spotify
-    vesktop     # Alternative Discord Client
     discord
     obs-studio  # Screen Recording
-    thunderbird # Email Client
     telegram-desktop
 
     # Gaming

@@ -18,10 +18,10 @@
 
     ## C / C++
     gcc         # Compiler (gcc / g++)
-    gnumake     # make
-    cmake       # Build system generator
-    pkg-config  # Finds library flags for builds
     gdb         # Debugger
+    cmake       # Build system generator
+    gnumake     # make
+    pkg-config  # Finds library flags for builds
     clang-tools # clangd (Language Server), clang-format, clang-tidy
 
     ## PHP
@@ -31,7 +31,6 @@
     nodejs
 
     ## AI agents
-    opencode    # Open Source AI Agent (Deepseek)
     claude-code # Claude
 
     ## Tools
@@ -41,6 +40,5 @@
 
     ## Code Editors
     vscode-fhs
-    vscodium
   ];
 }
