@@ -16,7 +16,8 @@
     imagemagick         # Wallpaper picker thumbnails
     pavucontrol         # PulseAudio Control User Interface
     wl-clipboard        # wl-copy / wl-paste, feeds cliphist
-    cloudflare-warp     # Cloudflare VPN (Not really a VPN, used to get better routes for FFXIV)
+    wireguard-tools     # `wg`/`wg-quick` for the Cloudflare WARP tunnel (see modules/system/networking.nix)
+    wgcf                # Registers with the WARP API and spits out a wg-quick profile
     papirus-icon-theme  # Icon theme (rofi/GTK app icons)
     # Command Line Interface Tools
     fd        # Find replacement

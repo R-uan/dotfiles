@@ -5,11 +5,11 @@ import qs.services
 import QtQuick
 import QtQuick.Layouts
 
-// Cloudflare WARP card: a bigger, friendlier version of what used to be
-// a cramped NetPill — icon tile, status line, and a toggle pill.
+// Cloudflare WARP card: icon tile, status/stats line, and a toggle pill.
+// Backed by a wgcf-generated WireGuard tunnel scoped to the FFXIV NA range.
 Item {
   id: root
-  implicitHeight: 62
+  implicitHeight: 74
 
   readonly property bool _on: WarpService.connected
   readonly property bool _busy: WarpService.transitioning || WarpService.busy
@@ -87,7 +87,7 @@ Item {
           color: root._fg
         }
         StyledText {
-          text: "·  cloudflare"
+          text: "·  ffxiv route"
           font.pixelSize: Config.fontSize - 5
           font.letterSpacing: 1.2
           color: root._dim
@@ -100,6 +100,30 @@ Item {
         font.pixelSize: Config.fontSize - 3
         color: root._on ? root._success : (root._busy ? root._accent : root._muted)
         Behavior on color { ColorAnimation { duration: 180 } }
+      }
+
+      // Stats line: handshake age + total bytes through the tunnel.
+      // Shown only while the tunnel is up so the "off" state stays clean.
+      RowLayout {
+        Layout.fillWidth: true
+        spacing: 8
+        visible: root._on
+        StyledText {
+          text: "↓ " + WarpService.rxText
+          font.pixelSize: Config.fontSize - 5
+          color: root._dim
+        }
+        StyledText {
+          text: "↑ " + WarpService.txText
+          font.pixelSize: Config.fontSize - 5
+          color: root._dim
+        }
+        StyledText {
+          text: "·  204.2.29.0/24"
+          font.pixelSize: Config.fontSize - 5
+          color: root._dim
+        }
+        Item { Layout.fillWidth: true }
       }
     }
 

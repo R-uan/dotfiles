@@ -96,17 +96,30 @@
     };
   };
 
-  # Cloudflare Warp (For FFXIV Better Routing)
-  # Uses the upstream NixOS module so the daemon gets the capabilities,
-  # state/runtime dirs and resolv.conf write access it needs; the bare
-  # systemd.services.warp-svc setup we had before failed to bring up the
-  # firewall on the new 2026.8 release.
-  services.cloudflare-warp.enable = true;
+  # Cloudflare WARP via WireGuard (for FFXIV better routing).
+  # We use wgcf-generated credentials with native wg-quick instead of the
+  # cloudflare-warp daemon: no FHS assumptions, no DNS proxy clashing with
+  # systemd-resolved, no hardcoded /usr/sbin/nft, and tight split-tunnel
+  # scoping so only FFXIV-bound traffic takes the detour.
+  #
+  # Setup (one-time): `nix-shell -p wgcf` then
+  #   wgcf register --accept-tos && wgcf generate
+  # edit AllowedIPs to 204.2.29.0/24, drop the DNS= line, then
+  #   sudo install -Dm600 wgcf-profile.conf /etc/wireguard/warp.conf
+  networking.wg-quick.interfaces.warp = {
+    configFile = "/etc/wireguard/warp.conf";
+    autostart = true;
+  };
 
-  # warp-svc has `/usr/sbin/nft` hardcoded for its split-tunnel firewall
-  # (not resolved via PATH), so bind-mount nftables' nft into that spot
-  # inside the service's namespace. Without this, every `warp-cli connect`
-  # fails with "Failed to start firewall: No such file or directory".
-  systemd.services.cloudflare-warp.serviceConfig.BindReadOnlyPaths =
-    [ "${pkgs.nftables}/bin/nft:/usr/sbin/nft" ];
+  # Let bunny toggle wg-quick-warp.service without sudo so the Quickshell
+  # widget can start/stop it through D-Bus like it did with warp-cli.
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (action.id == "org.freedesktop.systemd1.manage-units" &&
+          action.lookup("unit") == "wg-quick-warp.service" &&
+          subject.user == "bunny") {
+        return polkit.Result.YES;
+      }
+    });
+  '';
 }

@@ -4,47 +4,87 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Thin wrapper around `warp-cli` for toggling Cloudflare WARP.
-// Polls `warp-cli status` so the bar/menu reflect the daemon's actual state
-// (the daemon can also be toggled from outside, e.g. the GUI client).
+// Status for the FFXIV WARP tunnel (wgcf-generated WireGuard profile, run
+// via wg-quick-warp.service). Reads interface state from sysfs and the
+// unit state from systemd — neither needs CAP_NET_ADMIN, so no sudo. The
+// toggle starts/stops the unit via polkit (see modules/system/networking.nix).
 Singleton {
   id: root
 
-  // "Connected" | "Disconnected" | "Connecting" | "Disconnecting" |
-  // "Registration Missing" | "Unknown"
+  // "Connected" | "Connecting" | "Disconnected" | "Failed" | "Unknown"
   property string statusText: "Unknown"
   property bool busy: false
 
+  property real bytesRx: 0
+  property real bytesTx: 0
+
   readonly property bool connected: statusText === "Connected"
-  readonly property bool transitioning: statusText === "Connecting" || statusText === "Disconnecting"
+  readonly property bool transitioning: statusText === "Connecting"
   readonly property string icon: {
     if (transitioning) return "󰌙";
     return connected ? "󰦝" : "󰦞";
   }
   readonly property string shortLabel: {
-    if (transitioning) return statusText.toLowerCase();
+    if (transitioning) return "connecting";
     return connected ? "warp on" : "warp off";
   }
+
+  function _fmtBytes(n) {
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+    if (n < 1024 * 1024 * 1024) return (n / 1048576).toFixed(1) + " MB";
+    return (n / 1073741824).toFixed(2) + " GB";
+  }
+  readonly property string rxText: _fmtBytes(bytesRx)
+  readonly property string txText: _fmtBytes(bytesTx)
 
   function toggle() {
     if (busy || transitioning) return;
     busy = true;
-    toggleProc.command = ["warp-cli", connected ? "disconnect" : "connect"];
+    // Polkit rule in modules/system/networking.nix permits bunny to manage
+    // this unit without sudo.
+    toggleProc.command = ["systemctl", connected ? "stop" : "start", "wg-quick-warp.service"];
     toggleProc.running = true;
   }
 
-  function refresh() { statusProc.running = true; }
+  function refresh() {
+    unitProc.running = true;
+    statsProc.running = true;
+  }
 
+  // systemctl is-active prints one of: active | inactive | activating |
+  // deactivating | failed | unknown — plus a matching exit code. We use
+  // stdout because the exit code is swallowed by Quickshell's Process.
   Process {
-    id: statusProc
+    id: unitProc
     running: true
-    command: ["warp-cli", "--accept-tos", "status"]
+    command: ["systemctl", "is-active", "wg-quick-warp.service"]
     stdout: StdioCollector {
       onStreamFinished: {
-        // warp-cli status prints e.g. "Status update: Connected\nNetwork: healthy"
-        const m = text.match(/Status update:\s*([^\n]+)/);
-        if (m) root.statusText = m[1].trim();
-        else root.statusText = "Unknown";
+        const s = text.trim();
+        if (s === "active")           root.statusText = "Connected";
+        else if (s === "activating")  root.statusText = "Connecting";
+        else if (s === "deactivating")root.statusText = "Connecting";
+        else if (s === "failed")      root.statusText = "Failed";
+        else                          root.statusText = "Disconnected";
+      }
+    }
+  }
+
+  // sysfs byte counters: unprivileged and updated by the kernel in real
+  // time. `cat` is cheap enough at 3 s and keeps the service single-shot.
+  Process {
+    id: statsProc
+    running: true
+    command: ["sh", "-c",
+      "cat /sys/class/net/warp/statistics/rx_bytes /sys/class/net/warp/statistics/tx_bytes 2>/dev/null || echo 0 0"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const parts = text.trim().split(/\s+/);
+        const rx = parseInt(parts[0]);
+        const tx = parseInt(parts[1]);
+        root.bytesRx = isNaN(rx) ? 0 : rx;
+        root.bytesTx = isNaN(tx) ? 0 : tx;
       }
     }
   }
@@ -54,8 +94,6 @@ Singleton {
     running: false
     onExited: {
       root.busy = false;
-      // Daemon flips through Connecting/Disconnecting before settling;
-      // give it a beat, then poll a few times to catch the final state.
       settleTimer.restart();
     }
   }
@@ -74,9 +112,10 @@ Singleton {
     onRunningChanged: if (!running) ticks = 0
   }
 
-  // Background heartbeat so external changes (GUI, daemon restart) are picked up.
+  // Background heartbeat so byte counters stay fresh and the card reflects
+  // state changes (another terminal, another user, autostart at boot).
   Timer {
-    interval: 5000
+    interval: 3000
     running: true
     repeat: true
     onTriggered: root.refresh()
